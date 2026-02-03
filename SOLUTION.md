@@ -1,8 +1,8 @@
 # Lab Solution: IAM Policies and Roles
 
-**Student Name:** ___________________________  
-**Date:** ___________________________  
-**Lab Completion Time:** ___________ minutes
+**Student Name:** ___Ahmet Erdogan________________________  
+**Date:** ______03.02.2026_____________________  
+**Lab Completion Time:** ____80_______ minutes
 
 ---
 
@@ -71,7 +71,8 @@ _____________________________________________________________
 ```
 
 **Screenshot 1: S3 Custom Policy**
-![S3 Policy](screenshots/01-s3-policy.png)
+![S3 Policy](<img width="1600" height="675" alt="image" src="https://github.com/user-attachments/assets/bd6f32fb-b2da-4972-9caf-fa755b6de61f" />
+)
 
 ---
 
@@ -82,7 +83,8 @@ _____________________________________________________________
 **Policy ARN:** ___________________________
 
 **Screenshot 2: EC2 Custom Policy**
-![EC2 Policy](screenshots/02-ec2-policy.png)
+![EC2 Policy](<img width="1600" height="606" alt="image" src="https://github.com/user-attachments/assets/8bc2bab4-73b0-4a2f-a9b5-0c5bd8311716" />
+)
 
 ---
 
@@ -144,7 +146,8 @@ _____________________________________________________________
 ```
 
 **Screenshot 5: EC2 Service Role**
-![EC2 Role](screenshots/05-ec2-role.png)
+![EC2 Role](<img width="1600" height="667" alt="image" src="https://github.com/user-attachments/assets/1defe74c-1bdd-4b8c-a7d4-47d5575c0b32" />
+)
 
 ---
 
@@ -159,7 +162,8 @@ _____________________________________________________________
 2. ___________________________
 
 **Screenshot 6: Lambda Role**
-![Lambda Role](screenshots/06-lambda-role.png)
+![Lambda Role](<img width="1600" height="627" alt="image" src="https://github.com/user-attachments/assets/ae0131b9-09c6-4c6d-b367-5de446f1d453" />
+)
 
 ---
 
@@ -177,7 +181,8 @@ _____________________________________________________________
 1. ___________________________
 
 **Screenshot 7: Cross-Account Role**
-![Cross-Account Role](screenshots/07-cross-account-role.png)
+![Cross-Account Role](<img width="1600" height="643" alt="image" src="https://github.com/user-attachments/assets/50744616-ed4c-48b7-b707-7837c0400476" />
+)
 
 ---
 
@@ -198,7 +203,10 @@ _____________________________________________________________
 | ec2:TerminateInstances | | | ☐ Pass ☐ Fail |
 
 **Screenshot 8: Policy Simulator**
-![Policy Simulator](screenshots/08-policy-simulator.png)
+![Policy Simulator](<img width="1600" height="676" alt="image" src="https://github.com/user-attachments/assets/f433b0cc-ee94-491c-ae0f-6e60c57ebff2" />
+ <img width="1600" height="677" alt="image" src="https://github.com/user-attachments/assets/9837e157-4a0f-4b38-ac08-c89609fa6394" />
+ <img width="1600" height="694" alt="image" src="https://github.com/user-attachments/assets/0e39d2c4-b2f4-4949-89b1-0409990475b5" />
+)
 
 ---
 
