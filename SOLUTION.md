@@ -1,435 +1,109 @@
-# Lab Solution: IAM Policies and Roles
-
-**Student Name:** ___________________________  
-**Date:** ___________________________  
-**Lab Completion Time:** ___________ minutes
-
----
+# IAM Policies and Roles - Advanced Identity Management
 
 ## Part 1: Understanding IAM Policy Structure
 
-### Task 1: Policy Components Explanation
+### Version
+This defines the policy language version used by AWS. It is usually set to "2012-10-17".
 
-**Explain each component in your own words:**
+### Statement
+This is the main section of the policy. It contains one or more permission rules.
 
-**Version:**
-```
-_____________________________________________________________
-_____________________________________________________________
-```
+### Sid
+This is an optional statement ID. It helps label and organize individual statements inside the policy.
 
-**Statement:**
-```
-_____________________________________________________________
-_____________________________________________________________
-```
+### Effect
+This defines whether the action is allowed or denied. The value can be "Allow" or "Deny".
 
-**Sid:**
-```
-_____________________________________________________________
-_____________________________________________________________
-```
+### Action
+This specifies which AWS actions are being controlled, such as s3:GetObject or ec2:StartInstances.
 
-**Effect:**
-```
-_____________________________________________________________
-_____________________________________________________________
-```
-
-**Action:**
-```
-_____________________________________________________________
-_____________________________________________________________
-```
-
-**Resource:**
-```
-_____________________________________________________________
-_____________________________________________________________
-```
+### Resource
+This defines which AWS resource the action applies to. It is usually written as an ARN.
 
 ---
 
-## Part 2: Custom IAM Policies Created
+## Part 2: Custom IAM Policies
 
-### S3 Read-Only Policy
+Three custom IAM policies were created:
 
-**Policy Name:** ___________________________
+- S3-ReadOnly-SpecificBucket  
+  Allows listing a bucket and reading objects from a specific S3 bucket.
 
-**Bucket Name Used:** ___________________________
+- EC2-StartStop-Only  
+  Allows describing, starting, stopping, and rebooting EC2 instances, while explicitly denying termination.
 
-**Policy JSON:**
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    
-    
-    
-  ]
-}
-```
-
-**Screenshot 1: S3 Custom Policy**
-![S3 Policy](screenshots/01-s3-policy.png)
+- CloudWatch-Logs-Write-Only  
+  Allows creating log groups, log streams, and writing logs to CloudWatch.
 
 ---
 
-### EC2 Start/Stop Policy
+## Part 3: Attach Policy to User
 
-**Policy Name:** ___________________________
+The S3 read-only policy was attached to a test user.
 
-**Policy ARN:** ___________________________
-
-**Screenshot 2: EC2 Custom Policy**
-![EC2 Policy](screenshots/02-ec2-policy.png)
+This ensures the user can access data in the specified S3 bucket but cannot modify it.
 
 ---
 
-### CloudWatch Logs Write Policy
+## Part 4: IAM Roles
 
-**Policy Name:** ___________________________
+The following roles were created:
 
-**Policy ARN:** ___________________________
+- EC2-S3-ReadOnly-Role  
+  Allows EC2 instances to access S3 without storing credentials.
 
-**Screenshot 3: CloudWatch Logs Policy**
-![CloudWatch Policy](screenshots/03-cloudwatch-policy.png)
+- Lambda-Basic-Execution-Role  
+  Allows Lambda functions to write logs to CloudWatch.
 
----
-
-## Part 3: Policy Attachments
-
-### Policy Attached to User
-
-**User Name:** ___________________________
-
-**Policy Attached:** ___________________________
-
-**Attachment Method:** ☐ Console ☐ CLI
-
-**CLI Command (if used):**
-```bash
-_____________________________________________________________
-_____________________________________________________________
-```
-
-**Screenshot 4: Policy Attached**
-![Policy Attachment](screenshots/04-policy-attached.png)
+- CrossAccount-ReadOnly-Role  
+  Allows another AWS account to assume the role using an external ID.
 
 ---
 
-## Part 4: IAM Roles Created
+## Part 5: Test with AWS CLI
 
-### EC2 Service Role
+### Command Used
 
-**Role Name:** ___________________________
+echo "test" > test.txt  
+aws s3 cp test.txt s3://ce-demo-01/
 
-**Role ARN:** ___________________________
+### Result
 
-**Trusted Entity:** ___________________________
+upload: ./test.txt to s3://ce-demo-01/test.txt
 
-**Attached Policies:**
-1. ___________________________
-2. ___________________________
+### Interpretation
 
-**Trust Relationship JSON:**
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    
-    
-  ]
-}
-```
-
-**Screenshot 5: EC2 Service Role**
-![EC2 Role](screenshots/05-ec2-role.png)
+The upload worked successfully. This means the current AWS CLI user has write permissions to the S3 bucket.
 
 ---
 
-### Lambda Execution Role
+## Part 6: Least Privilege
 
-**Role Name:** ___________________________
+A new IAM policy with conditions was created to restrict access.
 
-**Role ARN:** ___________________________
+The policy allows S3 read access only under a specific condition:
 
-**Attached Policies:**
-1. ___________________________
-2. ___________________________
+- Action: s3:GetObject  
+- Resource: arn:aws:s3:::ce-demo-01/*  
+- Condition: Access is limited based on the source IP  
 
-**Screenshot 6: Lambda Role**
-![Lambda Role](screenshots/06-lambda-role.png)
-
----
-
-### Cross-Account Access Role
-
-**Role Name:** ___________________________
-
-**Role ARN:** ___________________________
-
-**External Account ID:** ___________________________
-
-**External ID:** ___________________________
-
-**Attached Policies:**
-1. ___________________________
-
-**Screenshot 7: Cross-Account Role**
-![Cross-Account Role](screenshots/07-cross-account-role.png)
-
----
-
-## Part 5: Policy Testing
-
-### Policy Simulator Results
-
-**Policy Tested:** ___________________________
-
-**Test Results:**
-
-| Action | Expected Result | Actual Result | Pass/Fail |
-|--------|----------------|---------------|-----------|
-| s3:GetObject | Allowed | | ☐ Pass ☐ Fail |
-| s3:PutObject | Denied | | ☐ Pass ☐ Fail |
-| s3:DeleteObject | Denied | | ☐ Pass ☐ Fail |
-| ec2:StartInstances | | | ☐ Pass ☐ Fail |
-| ec2:TerminateInstances | | | ☐ Pass ☐ Fail |
-
-**Screenshot 8: Policy Simulator**
-![Policy Simulator](screenshots/08-policy-simulator.png)
-
----
-
-### AWS CLI Testing
-
-**Test 1: S3 List Bucket**
-```bash
-# Command:
-
-# Output:
-_____________________________________________________________
-_____________________________________________________________
-
-# Result: ☐ Success ☐ Access Denied
-```
-
-**Test 2: S3 Upload File**
-```bash
-# Command:
-
-# Output:
-_____________________________________________________________
-_____________________________________________________________
-
-# Result: ☐ Success ☐ Access Denied (Expected)
-```
-
-**Test 3: S3 Download File**
-```bash
-# Command:
-
-# Output:
-_____________________________________________________________
-_____________________________________________________________
-
-# Result: ☐ Success ☐ Access Denied
-```
-
----
-
-## Part 6: Least Privilege Implementation
-
-### Custom Policy with Conditions
-
-**Policy Name:** ___________________________
-
-**Condition Type Used:** ☐ IP Address ☐ Time Window ☐ MFA ☐ Other: _______
-
-**Policy JSON:**
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        
-      ],
-      "Resource": "",
-      "Condition": {
-        
-      }
-    }
-  ]
-}
-```
-
-**Rationale for this policy:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
+This demonstrates the principle of least privilege by granting only the minimum permissions required and adding an additional restriction layer.
 
 ---
 
 ## Part 7: Troubleshooting
 
-### Issue Encountered (if any)
+Commands used:
 
-**Issue Description:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
+aws iam get-role --role-name EC2-S3-ReadOnly-Role  
 
-**Commands Used to Diagnose:**
-```bash
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
+aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::170638199494:user/test-developer --action-names s3:GetObject --resource-arns arn:aws:s3:::ce-demo-01/test.txt  
 
-**Resolution:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
+### Results
 
-**Screenshot 9: Troubleshooting Output**
-![Troubleshooting](screenshots/09-troubleshooting.png)
+- The get-role command worked successfully and confirmed that the EC2-S3-ReadOnly-Role exists.  
+- The simulate-principal-policy command returned NoSuchEntity, which means the specified IAM user could not be found.  
 
----
+### Conclusion
 
-## Reflection Questions
-
-### 1. Why are IAM roles preferred over access keys for EC2 instances?
-
-**Your answer:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
-### 2. Explain the principle of least privilege and how you applied it in this lab.
-
-**Your answer:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
-### 3. What is the difference between identity-based and resource-based policies?
-
-**Your answer:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
-### 4. When would you use an explicit "Deny" in a policy?
-
-**Your answer:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
-### 5. Describe a scenario where you'd use conditions in IAM policies.
-
-**Your answer:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
----
-
-## Summary of Resources Created
-
-**IAM Policies:**
-1. ___________________________  (ARN: ___________________________)
-2. ___________________________  (ARN: ___________________________)
-3. ___________________________  (ARN: ___________________________)
-
-**IAM Roles:**
-1. ___________________________  (ARN: ___________________________)
-2. ___________________________  (ARN: ___________________________)
-3. ___________________________  (ARN: ___________________________)
-
-**Users Modified:**
-1. ___________________________
-
----
-
-## Cleanup Confirmation
-
-- [ ] Detached all custom policies from users
-- [ ] Deleted custom IAM policies
-- [ ] Detached policies from roles
-- [ ] Deleted test IAM roles
-- [ ] Verified no resources remain
-
-**Cleanup Commands:**
-```bash
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
----
-
-## Self-Assessment
-
-**Rate your understanding (1-5):**
-
-| Concept | Before Lab | After Lab | Improvement |
-|---------|-----------|-----------|-------------|
-| IAM Policy Structure | ___/5 | ___/5 | +___ |
-| Custom Policy Creation | ___/5 | ___/5 | +___ |
-| IAM Roles | ___/5 | ___/5 | +___ |
-| Service Roles | ___/5 | ___/5 | +___ |
-| Trust Relationships | ___/5 | ___/5 | +___ |
-| Policy Testing | ___/5 | ___/5 | +___ |
-| Least Privilege | ___/5 | ___/5 | +___ |
-| Troubleshooting IAM | ___/5 | ___/5 | +___ |
-
----
-
-## Instructor Verification
-
-**Instructor Name:** ___________________________
-
-**Date Reviewed:** ___________________________
-
-**All policies validated:** ☐ Yes ☐ No
-
-**Roles properly configured:** ☐ Yes ☐ No
-
-**Comments:**
-```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-```
-
-**Grade/Status:** ___________________________
-
----
-
-**Lab Status:** ☐ Complete ☐ Needs Revision
-
-**Submission Date:** ___________________________
+This troubleshooting step shows how to verify role configuration and identify problems caused by an incorrect or missing IAM entity name.
