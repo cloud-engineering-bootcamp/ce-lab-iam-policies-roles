@@ -295,23 +295,19 @@ Limit S3 access by IP address
 
 **Issue Description:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetUserPolicy operation: The user policy with name limit-s3-access-by-ip cannot be found.
 ```
 
 **Commands Used to Diagnose:**
 ```bash
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+aws iam get-policy-version \
+    --policy-arn arn:aws:iam::047612973365:policy/limit-s3-access-by-ip \
+    --version-id v1
 ```
 
 **Resolution:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+The error occurred because limit-s3-access-by-ip is a Managed Policy, not an Inline Policy.
 ```
 
 **Screenshot 9: Troubleshooting Output**
@@ -325,48 +321,35 @@ _____________________________________________________________
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+IAM roles are more secure because they provide temporary, short-lived credentials that are automatically rotated by AWS. This eliminates the risk of hardcoding long-term access keys on the instance, which could be compromised if the server is breached.
 ```
 
 ### 2. Explain the principle of least privilege and how you applied it in this lab.
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+The Principle of Least Privilege means granting only the minimum permissions necessary to perform a task. In this lab, I applied it by creating a custom policy that limited S3 access to a specific bucket and read-only actions, instead of granting full access to all S3 resources.
 ```
 
 ### 3. What is the difference between identity-based and resource-based policies?
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+Identity-based policies are attached to IAM users, groups, or roles to define what that identity can do. Resource-based policies (like S3 Bucket Policies) are attached directly to a resource to specify which principals have permission to access it.
 ```
 
 ### 4. When would you use an explicit "Deny" in a policy?
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+An explicit "Deny" is used to ensure a specific action is strictly prohibited, as it overrides any "Allow" statements. It is commonly used for safety rails, such as preventing the deletion of production databases or restricting access from unauthorized IP ranges.
 ```
 
 ### 5. Describe a scenario where you'd use conditions in IAM policies.
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+Conditions are used for context-aware security. For example, you can enforce a policy that only allows EC2 instance termination if the user has authenticated with MFA, or restrict S3 uploads to originate only from a specific Corporate IP address range.
 ```
 
 ---
@@ -374,17 +357,18 @@ _____________________________________________________________
 ## Summary of Resources Created
 
 **IAM Policies:**
-1. ___________________________  (ARN: ___________________________)
-2. ___________________________  (ARN: ___________________________)
-3. ___________________________  (ARN: ___________________________)
+1. DevBucketAccessPolicy  (ARN: arn:aws:iam::047612973365:policy/DevBucketAccessPolicy)
+2. CloudWatch-Logs-Write-Only  (ARN: arn:aws:iam::047612973365:policy/CloudWatch-Logs-Write-Only)
+3. EC2-StartStop-Only  (ARN: arn:aws:iam::047612973365:policy/EC2-StartStop-Only)
 
 **IAM Roles:**
-1. ___________________________  (ARN: ___________________________)
-2. ___________________________  (ARN: ___________________________)
-3. ___________________________  (ARN: ___________________________)
+1. S3-ReadOnly-SpecificBucket  (ARN: arn:aws:iam::047612973365:policy/S3-ReadOnly-SpecificBucket)
+2. EC2-StartStop-Only  (ARN: arn:aws:iam::047612973365:policy/EC2-StartStop-Only)
+3. CloudWatch-Logs-Write-Only  (ARN: arn:aws:iam::047612973365:policy/CloudWatch-Logs-Write-Only)
+
 
 **Users Modified:**
-1. ___________________________
+1. muzixiaowuwuyi-user1
 
 ---
 
@@ -398,10 +382,7 @@ _____________________________________________________________
 
 **Cleanup Commands:**
 ```bash
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+clear
 ```
 
 ---
