@@ -1,8 +1,8 @@
 # Lab Solution: IAM Policies and Roles
 
-**Student Name:** ___________________________  
-**Date:** ___________________________  
-**Lab Completion Time:** ___________ minutes
+**Student Name:** Guangzheng Li
+**Date:** 21/04/2026
+**Lab Completion Time:** 150 minutes
 
 ---
 
@@ -14,38 +14,32 @@
 
 **Version:**
 ```
-_____________________________________________________________
-_____________________________________________________________
+Specifies the language syntax version. Much like a programming language version (e.g., Python 3.12), it tells AWS how to interpret the policy logic. The current standard is 2012-10-17.
 ```
 
 **Statement:**
 ```
-_____________________________________________________________
-_____________________________________________________________
+The main body of the policy. It is an array [] that can contain multiple individual permission rules, allowing you to bundle different permissions into a single document.
 ```
 
 **Sid:**
 ```
-_____________________________________________________________
-_____________________________________________________________
+An optional identifier that provides a description for each statement. It helps organize and distinguish different blocks of permissions within the same policy.
 ```
 
 **Effect:**
 ```
-_____________________________________________________________
-_____________________________________________________________
+Determines whether the statement results in an "Allow" or a "Deny". It defines the outcome of the permissions listed in that specific block. Note: "Deny" always takes precedence.
 ```
 
 **Action:**
 ```
-_____________________________________________________________
-_____________________________________________________________
+Defines the specific operations or API calls allowed or denied (e.g., s3:GetObject or ec2:RunInstances). It answers the question: "What can the user do?"
 ```
 
 **Resource:**
 ```
-_____________________________________________________________
-_____________________________________________________________
+Specifies the specific AWS objects (identified by ARNs) the actions apply to. It defines the scope of the permission, answering the question: "Which specific resources are affected?"
 ```
 
 ---
@@ -54,19 +48,33 @@ _____________________________________________________________
 
 ### S3 Read-Only Policy
 
-**Policy Name:** ___________________________
+**Policy Name:** S3-ReadOnly-SpecificBucket
 
-**Bucket Name Used:** ___________________________
+**Bucket Name Used:** dev-bucket-047612973365
 
 **Policy JSON:**
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    
-    
-    
-  ]
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ListSpecificBucket",
+            "Effect": "Allow",
+            "Action": [
+                "s3:ListBucket"
+            ],
+            "Resource": "arn:aws:s3:::dev-bucket-047612973365"
+        },
+        {
+            "Sid": "ReadObjectsInBucket",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject",
+                "s3:GetObjectVersion"
+            ],
+            "Resource": "arn:aws:s3:::dev-bucket-047612973365/*"
+        }
+    ]
 }
 ```
 
@@ -77,9 +85,9 @@ _____________________________________________________________
 
 ### EC2 Start/Stop Policy
 
-**Policy Name:** ___________________________
+**Policy Name:** EC2-StartStop-Only
 
-**Policy ARN:** ___________________________
+**Policy ARN:** arn:aws:iam::047612973365:policy/EC2-StartStop-Only
 
 **Screenshot 2: EC2 Custom Policy**
 ![EC2 Policy](screenshots/02-ec2-policy.png)
@@ -88,9 +96,9 @@ _____________________________________________________________
 
 ### CloudWatch Logs Write Policy
 
-**Policy Name:** ___________________________
+**Policy Name:** CloudWatch-Logs-Write-Only
 
-**Policy ARN:** ___________________________
+**Policy ARN:** arn:aws:iam::047612973365:policy/CloudWatch-Logs-Write-Only
 
 **Screenshot 3: CloudWatch Logs Policy**
 ![CloudWatch Policy](screenshots/03-cloudwatch-policy.png)
@@ -101,11 +109,11 @@ _____________________________________________________________
 
 ### Policy Attached to User
 
-**User Name:** ___________________________
+**User Name:** alice
 
-**Policy Attached:** ___________________________
+**Policy Attached:** S3-ReadOnly-SpecificBucket
 
-**Attachment Method:** ☐ Console ☐ CLI
+**Attachment Method:** Console
 
 **CLI Command (if used):**
 ```bash
@@ -122,24 +130,33 @@ _____________________________________________________________
 
 ### EC2 Service Role
 
-**Role Name:** ___________________________
+**Role Name:** EC2-S3-ReadOnly-Role
 
-**Role ARN:** ___________________________
+**Role ARN:** arn:aws:iam::047612973365:instance-profile/EC2-S3-ReadOnly-Role
 
-**Trusted Entity:** ___________________________
+**Trusted Entity:** EC2
 
 **Attached Policies:**
-1. ___________________________
+1. AmazonS3ReadOnlyAccess
 2. ___________________________
 
 **Trust Relationship JSON:**
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    
-    
-  ]
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:Get*",
+                "s3:List*",
+                "s3:Describe*",
+                "s3-object-lambda:Get*",
+                "s3-object-lambda:List*"
+            ],
+            "Resource": "*"
+        }
+    ]
 }
 ```
 
@@ -150,13 +167,13 @@ _____________________________________________________________
 
 ### Lambda Execution Role
 
-**Role Name:** ___________________________
+**Role Name:** Lambda-Basic-Execution-Role
 
-**Role ARN:** ___________________________
+**Role ARN:** arn:aws:iam::047612973365:role/Lambda-Basic-Execution-Role
 
 **Attached Policies:**
-1. ___________________________
-2. ___________________________
+1. AWSLambdaBasicExecutionRole
+2. CloudWatch-Logs-Write-Only
 
 **Screenshot 6: Lambda Role**
 ![Lambda Role](screenshots/06-lambda-role.png)
@@ -165,16 +182,16 @@ _____________________________________________________________
 
 ### Cross-Account Access Role
 
-**Role Name:** ___________________________
+**Role Name:** CrossAccount-ReadOnly-Role
 
-**Role ARN:** ___________________________
+**Role ARN:** [___________________________](https://signin.aws.amazon.com/switchrole?roleName=CrossAccount-ReadOnly-Role&account=047612973365)
 
-**External Account ID:** ___________________________
+**External Account ID:** 047612973365
 
-**External ID:** ___________________________
+**External ID:** unique-external-id-123
 
 **Attached Policies:**
-1. ___________________________
+1. AIDevOpsAgentReadOnlyAccess
 
 **Screenshot 7: Cross-Account Role**
 ![Cross-Account Role](screenshots/07-cross-account-role.png)
@@ -185,7 +202,7 @@ _____________________________________________________________
 
 ### Policy Simulator Results
 
-**Policy Tested:** ___________________________
+**Policy Tested:** S3-ReadOnly-SpecificBucket
 
 **Test Results:**
 
@@ -207,10 +224,9 @@ _____________________________________________________________
 **Test 1: S3 List Bucket**
 ```bash
 # Command:
-
+aws s3 ls s3://dev-bucket-047612973365/
 # Output:
-_____________________________________________________________
-_____________________________________________________________
+# nothing
 
 # Result: ☐ Success ☐ Access Denied
 ```
@@ -218,10 +234,11 @@ _____________________________________________________________
 **Test 2: S3 Upload File**
 ```bash
 # Command:
+echo "test" > test.txt
+aws s3 cp test.txt s3://dev-bucket-047612973365/
 
 # Output:
-_____________________________________________________________
-_____________________________________________________________
+upload: ./test.txt to s3://dev-bucket-047612973365/test.txt
 
 # Result: ☐ Success ☐ Access Denied (Expected)
 ```
@@ -229,10 +246,9 @@ _____________________________________________________________
 **Test 3: S3 Download File**
 ```bash
 # Command:
-
+aws s3 cp s3://dev-bucket-047612973365/test.txt ./
 # Output:
-_____________________________________________________________
-_____________________________________________________________
+download: s3://dev-bucket-047612973365/test.txt to ./test.txt
 
 # Result: ☐ Success ☐ Access Denied
 ```
@@ -243,7 +259,7 @@ _____________________________________________________________
 
 ### Custom Policy with Conditions
 
-**Policy Name:** ___________________________
+**Policy Name:** limit-s3-access-by-ip
 
 **Condition Type Used:** ☐ IP Address ☐ Time Window ☐ MFA ☐ Other: _______
 
@@ -254,12 +270,12 @@ _____________________________________________________________
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": [
-        
-      ],
-      "Resource": "",
+      "Action": ["s3:*"],
+      "Resource": "*",
       "Condition": {
-        
+        "IpAddress": {
+          "aws:SourceIp": "203.0.113.0/24"
+        }
       }
     }
   ]
@@ -268,9 +284,7 @@ _____________________________________________________________
 
 **Rationale for this policy:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+Limit S3 access by IP address
 ```
 
 ---
@@ -281,23 +295,19 @@ _____________________________________________________________
 
 **Issue Description:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetUserPolicy operation: The user policy with name limit-s3-access-by-ip cannot be found.
 ```
 
 **Commands Used to Diagnose:**
 ```bash
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+aws iam get-policy-version \
+    --policy-arn arn:aws:iam::047612973365:policy/limit-s3-access-by-ip \
+    --version-id v1
 ```
 
 **Resolution:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+The error occurred because limit-s3-access-by-ip is a Managed Policy, not an Inline Policy.
 ```
 
 **Screenshot 9: Troubleshooting Output**
@@ -311,48 +321,35 @@ _____________________________________________________________
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+IAM roles are more secure because they provide temporary, short-lived credentials that are automatically rotated by AWS. This eliminates the risk of hardcoding long-term access keys on the instance, which could be compromised if the server is breached.
 ```
 
 ### 2. Explain the principle of least privilege and how you applied it in this lab.
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+The Principle of Least Privilege means granting only the minimum permissions necessary to perform a task. In this lab, I applied it by creating a custom policy that limited S3 access to a specific bucket and read-only actions, instead of granting full access to all S3 resources.
 ```
 
 ### 3. What is the difference between identity-based and resource-based policies?
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+Identity-based policies are attached to IAM users, groups, or roles to define what that identity can do. Resource-based policies (like S3 Bucket Policies) are attached directly to a resource to specify which principals have permission to access it.
 ```
 
 ### 4. When would you use an explicit "Deny" in a policy?
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+An explicit "Deny" is used to ensure a specific action is strictly prohibited, as it overrides any "Allow" statements. It is commonly used for safety rails, such as preventing the deletion of production databases or restricting access from unauthorized IP ranges.
 ```
 
 ### 5. Describe a scenario where you'd use conditions in IAM policies.
 
 **Your answer:**
 ```
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+Conditions are used for context-aware security. For example, you can enforce a policy that only allows EC2 instance termination if the user has authenticated with MFA, or restrict S3 uploads to originate only from a specific Corporate IP address range.
 ```
 
 ---
@@ -360,17 +357,18 @@ _____________________________________________________________
 ## Summary of Resources Created
 
 **IAM Policies:**
-1. ___________________________  (ARN: ___________________________)
-2. ___________________________  (ARN: ___________________________)
-3. ___________________________  (ARN: ___________________________)
+1. DevBucketAccessPolicy  (ARN: arn:aws:iam::047612973365:policy/DevBucketAccessPolicy)
+2. CloudWatch-Logs-Write-Only  (ARN: arn:aws:iam::047612973365:policy/CloudWatch-Logs-Write-Only)
+3. EC2-StartStop-Only  (ARN: arn:aws:iam::047612973365:policy/EC2-StartStop-Only)
 
 **IAM Roles:**
-1. ___________________________  (ARN: ___________________________)
-2. ___________________________  (ARN: ___________________________)
-3. ___________________________  (ARN: ___________________________)
+1. S3-ReadOnly-SpecificBucket  (ARN: arn:aws:iam::047612973365:policy/S3-ReadOnly-SpecificBucket)
+2. EC2-StartStop-Only  (ARN: arn:aws:iam::047612973365:policy/EC2-StartStop-Only)
+3. CloudWatch-Logs-Write-Only  (ARN: arn:aws:iam::047612973365:policy/CloudWatch-Logs-Write-Only)
+
 
 **Users Modified:**
-1. ___________________________
+1. muzixiaowuwuyi-user1
 
 ---
 
@@ -384,10 +382,7 @@ _____________________________________________________________
 
 **Cleanup Commands:**
 ```bash
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
-_____________________________________________________________
+clear
 ```
 
 ---
